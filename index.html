@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B110E">
+<title>EcoScheed — Perencana Penjemuran Singkong</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<style>
+:root{
+  --emerald:#10B981;
+  --emerald-bright:#34D399;
+  --emerald-dim:rgba(16, 185, 129, 0.14);
+  --sun:#FBBF24;
+  --sun-hover:#FCD34D;
+  --sun-dim:rgba(251, 191, 36, 0.14);
+  --bg:#0B110E;
+  --bg-elevated:#101915;
+  --surface:#141F1A;
+  --surface-2:#1A2822;
+  --text:#F1F5F3;
+  --muted:#8DA399;
+  --border:#23352D;
+  --border-bright:#344E43;
+  --ok:#34D399;
+  --ok-bg:rgba(52, 211, 153, 0.12);
+  --mid:#FBBF24;
+  --mid-bg:rgba(251, 191, 36, 0.12);
+  --bad:#F87171;
+  --bad-bg:rgba(248, 113, 113, 0.13);
+  --sky:#38BDF8;
+  --ease-out-expo:cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+*{box-sizing:border-box;margin:0}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+    linear-gradient(rgba(52, 211, 153, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
+  background-size:100% 100%, 32px 32px, 32px 32px;
+  color:var(--text);
+  font:500 14px/1.55 'Plus Jakarta Sans',sans-serif;
+  display:flex;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+  color-scheme:dark;
+}
+button,select,input{font:inherit;color:inherit}
+.px{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.04em}
+
+/* Ambient Background Layer (Dark Agrotech Biophotonic Glow) */
+.ambient-bg{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+.ambient-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(110px);
+  will-change:transform;
+}
+.ambient-orb.orb-1{
+  width:500px;
+  height:500px;
+  top:-160px;
+  right:5%;
+  background:radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, transparent 72%);
+  animation:ambientFloatA 20s ease-in-out infinite alternate;
+}
+.ambient-orb.orb-2{
+  width:460px;
+  height:460px;
+  bottom:-140px;
+  left:18%;
+  background:radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 74%);
+  animation:ambientFloatB 24s ease-in-out infinite alternate;
+}
+@keyframes ambientFloatA{
+  0%{transform:translate3d(0, 0, 0) scale(1)}
+  100%{transform:translate3d(-32px, 24px, 0) scale(1.06)}
+}
+@keyframes ambientFloatB{
+  0%{transform:translate3d(0, 0, 0) scale(1)}
+  100%{transform:translate3d(36px, -22px, 0) scale(1.05)}
+}
+
+/* Top Scroll Progress Indicator */
+#scrollProgress{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:transparent;
+  z-index:80;
+  pointer-events:none;
+}
+#scrollProgressBar{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg, var(--emerald) 0%, var(--sun) 100%);
+  box-shadow:0 0 10px rgba(52, 211, 153, 0.5);
+  transform-origin:0 50%;
+  transform:scaleX(0);
+  will-change:transform;
+}
+
+/* Sidebar (Dark Glass Agrotech) */
+aside{
+  width:258px;
+  background:rgba(13, 21, 17, 0.94);
+  backdrop-filter:blur(16px);
+  color:var(--text);
+  border-right:1px solid var(--border);
+  position:sticky;
+  top:0;
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  z-index:50;
+  transition:width .28s var(--ease-out-expo), transform .28s var(--ease-out-expo);
+}
+aside.collapsed{width:76px}
+.brand{
+  padding:18px 16px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  min-height:73px;
+}
+.brand-left{display:flex;gap:11px;align-items:center;min-width:0;overflow:hidden}
+.brand-logo{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(251, 191, 36, 0.14));
+  border:1px solid rgba(52, 211, 153, 0.35);
+  box-shadow:0 0 18px rgba(16, 185, 129, 0.16);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.brand b{font-size:19px;color:var(--text);line-height:1.1;letter-spacing:0.04em}
+.brand b span{color:var(--emerald-bright)}
+.brand-sub{font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+aside.collapsed .brand-text,
+aside.collapsed .nav-label,
+aside.collapsed .side-note{display:none}
+aside.collapsed .brand{justify-content:center;padding:18px 10px}
+aside.collapsed .brand-left{display:none}
+
+.collapse-btn{
+  width:28px;
+  height:28px;
+  border-radius:7px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--muted);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background-color .18s ease, color .18s ease, border-color .18s ease, transform .2s ease;
+}
+.collapse-btn:hover{background:var(--surface-2);color:var(--emerald-bright);border-color:var(--border-bright)}
+aside.collapsed .collapse-btn svg{transform:rotate(180deg)}
+
+nav{padding:14px 12px;display:grid;gap:6px;position:relative}
+nav button{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  gap:11px;
+  align-items:center;
+  text-align:left;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:10px 12px;
+  color:var(--muted);
+  cursor:pointer;
+  font-weight:600;
+  font-size:13.5px;
+  transition:transform .2s var(--ease-out-expo), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+}
+aside.collapsed nav button{justify-content:center;padding:11px}
+nav button svg{width:18px;height:18px;flex-shrink:0;opacity:0.8;transition:opacity .18s ease, transform .2s ease}
+nav button:hover{
+  background:var(--surface);
+  color:var(--text);
+  border-color:var(--border);
+  transform:translateX(2px);
+}
+nav button:hover svg{opacity:1;color:var(--emerald-bright)}
+nav button:active{transform:scale(0.98)}
+nav button.on{
+  background:linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.07) 100%);
+  color:var(--emerald-bright);
+  border-color:rgba(52, 211, 153, 0.4);
+  font-weight:700;
+  box-shadow:0 4px 16px rgba(16, 185, 129, 0.14);
+}
+nav button.on svg{opacity:1;color:var(--emerald-bright)}
+
+.side-note{
+  margin:auto 12px 14px;
+  font-size:11.5px;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--emerald);
+  border-radius:10px;
+  padding:11px 12px;
+  line-height:1.45;
+}
+.side-note b{color:var(--text)}
+.wrap{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;z-index:1}
+
+/* Header (Dark Glass Telemetry Bar) */
+header{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:rgba(11, 17, 14, 0.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:14px 26px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
+.head-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header h1{font-size:21px;font-weight:800;color:var(--text);margin-top:3px;letter-spacing:-0.015em;line-height:1.25}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Interactive Buttons & Controls */
+.btn,select{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--border-bright);
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.25);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--text);
+  padding:8px 14px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13px;
+  transition:transform .2s var(--ease-out-expo), box-shadow .2s var(--ease-out-expo), background-color .18s ease, border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  will-change:transform;
+}
+select{
+  padding-right:28px;
+  max-width:265px;
+  background-color:var(--surface);
+}
+select option{background:var(--surface);color:var(--text)}
+select:hover{
+  border-color:var(--emerald);
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(16, 185, 129, 0.14);
+}
+.btn:hover{
+  transform:translateY(-1.5px);
+  background:var(--surface-2);
+  border-color:var(--emerald);
+  box-shadow:0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.btn:active{
+  transform:translateY(1px) scale(0.97) !important;
+  box-shadow:0 1px 4px rgba(0, 0, 0, 0.3) !important;
+}
+.btn:disabled{
+  opacity:0.55;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.btn.y{
+  background:linear-gradient(135deg, var(--sun) 0%, #F59E0B 100%);
+  color:#0B110E;
+  border:1px solid rgba(253, 224, 71, 0.6);
+  box-shadow:0 4px 16px rgba(251, 191, 36, 0.25);
+  font-weight:700;
+}
+.btn.y:hover{
+  background:linear-gradient(135deg, var(--sun-hover) 0%, var(--sun) 100%);
+  box-shadow:0 6px 22px rgba(251, 191, 36, 0.38);
+}
+.btn.g{
+  background:linear-gradient(135deg, var(--emerald) 0%, #059669 100%);
+  color:#06110C;
+  border:1px solid rgba(52, 211, 153, 0.5);
+  font-weight:700;
+}
+.btn.g:hover{background:linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%)}
+.btn.subtle{
+  background:var(--surface);
+  border-color:var(--border);
+}
+.btn.subtle:hover{
+  border-color:var(--emerald);
+  background:var(--surface-2);
+}
+.btn.success-flash{
+  background:var(--ok-bg) !important;
+  color:var(--ok) !important;
+  border-color:var(--ok) !important;
+}
+
+.sync-icon{display:inline-block;transition:transform .5s var(--ease-out-expo)}
+.btn.is-syncing .sync-icon{animation:spinIcon .75s linear infinite}
+@keyframes spinIcon{to{transform:rotate(360deg)}}
+
+/* Ripple Effect */
+.ripple-ink{
+  position:absolute;
+  border-radius:50%;
+  transform:scale(0);
+  background:rgba(52, 211, 153, 0.24);
+  pointer-events:none;
+  animation:rippleAnim .55s var(--ease-out-expo) forwards;
+}
+.btn.y .ripple-ink{background:rgba(11, 17, 14, 0.2)}
+@keyframes rippleAnim{to{transform:scale(2.8);opacity:0}}
+
+/* Subtle Telemetry Chips */
+.chip{
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:11.5px;
+  font-weight:600;
+  background:var(--surface);
+  color:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.chip.live{
+  background:var(--ok-bg);
+  border-color:rgba(52, 211, 153, 0.32);
+  color:var(--ok);
+}
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--ok);
+  box-shadow:0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation:pulseDot 2s infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(52, 211, 153, 0.55)}
+  70%{box-shadow:0 0 0 6px rgba(52, 211, 153, 0)}
+  100%{box-shadow:0 0 0 0 rgba(52, 211, 153, 0)}
+}
+.chip.demo{background:var(--bad-bg);border-color:rgba(248, 113, 113, 0.35);color:var(--bad)}
+.chip.load{background:var(--surface);border-color:var(--border);color:var(--muted)}
+.chip.sim{background:rgba(56, 189, 248, 0.14);border-color:rgba(56, 189, 248, 0.35);color:var(--sky)}
+
+/* Layout & Cards (Dark Glass Agrotech) */
+main{padding:24px 26px;max-width:1220px;width:100%;margin:0 auto;flex:1}
+.page-stage{animation:pageEnter .32s var(--ease-out-expo) both}
+@keyframes pageEnter{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+  background:linear-gradient(180deg, rgba(22, 34, 29, 0.92) 0%, rgba(17, 27, 23, 0.96) 100%);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--border);
+  box-shadow:0 6px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border-radius:14px;
+  padding:18px 20px;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .24s var(--ease-out-expo), box-shadow .24s var(--ease-out-expo), border-color .24s ease;
+}
+/* Featured Glow Card (Hero & Forecast Summary) */
+.card.manga-accent{
+  border:1px solid rgba(52, 211, 153, 0.38);
+  background:linear-gradient(135deg, rgba(20, 35, 29, 0.98) 0%, rgba(15, 24, 20, 0.98) 100%);
+  box-shadow:0 10px 32px rgba(0, 0, 0, 0.38), 0 0 28px rgba(16, 185, 129, 0.08), inset 0 1px 0 rgba(52, 211, 153, 0.15);
+}
+.card.manga-accent:hover{
+  transform:translateY(-2px);
+  border-color:rgba(52, 211, 153, 0.55);
+  box-shadow:0 14px 36px rgba(0, 0, 0, 0.45), 0 0 34px rgba(16, 185, 129, 0.14);
+}
+/* Standard Info Card Hover (Non-clickable) */
+.card:not(.day):not(.manga-accent):hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 28px rgba(0, 0, 0, 0.36);
+  border-color:var(--border-bright);
+}
+.card.tilt-active::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(52, 211, 153, 0.12), transparent 65%);
+}
+
+/* Scroll Reveal */
+.reveal-item{
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .42s var(--ease-out-expo), transform .42s var(--ease-out-expo);
+}
+.reveal-item.is-visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.g{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.g7{grid-template-columns:repeat(auto-fit,minmax(158px,1fr))}
+
+h2{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-0.015em}
+h3{font-size:14px;font-weight:700;color:var(--text);letter-spacing:0.01em}
+.muted{color:var(--muted);font-size:12.5px}
+.big{font-size:32px;font-weight:800;line-height:1.1;color:var(--text);letter-spacing:-0.02em}
+
+/* Semantic Status Badges */
+.lv{
+  border-radius:999px;
+  padding:3px 10px;
+  font-weight:700;
+  font-size:11.5px;
+  letter-spacing:.02em;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  vertical-align:middle;
+  border:1px solid transparent;
+}
+.lv svg{width:13px;height:13px;flex-shrink:0}
+.L-ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(52, 211, 153, 0.35)}
+.L-mid{background:var(--mid-bg);color:var(--mid);border-color:rgba(251, 191, 36, 0.35)}
+.L-bad{background:var(--bad-bg);color:var(--bad);border-color:rgba(248, 113, 113, 0.35)}
+
+.card.L-ok{background:linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, rgba(19, 28, 24, 0.95) 100%);border-color:rgba(52, 211, 153, 0.32)}
+.card.L-bad{background:linear-gradient(180deg, rgba(248, 113, 113, 0.1) 0%, rgba(19, 28, 24, 0.95) 100%);border-color:rgba(248, 113, 113, 0.32)}
+
+.word-wrap{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:2px;margin-right:0.25em}
+.word-inner{display:inline-block;will-change:transform,opacity}
+
+/* Hero Advisory Panel */
+.hero{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+.hero p.rec{
+  font-size:15px;
+  font-weight:600;
+  margin:12px 0;
+  background:rgba(11, 17, 14, 0.65);
+  border:1px solid var(--border-bright);
+  border-left:3.5px solid var(--sun);
+  border-radius:12px;
+  padding:14px 16px;
+  position:relative;
+  line-height:1.58;
+  color:var(--text);
+}
+
+/* Sunshine Summary Banner (Forecast Top Card) */
+.summary-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(205px, 1fr));
+  gap:14px;
+  margin-top:16px;
+}
+.sum-item{
+  background:rgba(11, 17, 14, 0.58);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:border-color .2s ease, transform .2s var(--ease-out-expo);
+}
+.sum-item:hover{border-color:var(--border-bright);transform:translateY(-1px)}
+.sum-item.highlight{
+  background:linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(251, 191, 36, 0.08) 100%);
+  border:1px solid rgba(52, 211, 153, 0.45);
+  box-shadow:0 6px 20px rgba(16, 185, 129, 0.1);
+}
+.sum-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.sum-head svg{width:14px;height:14px;color:var(--emerald-bright);flex-shrink:0}
+.sum-item.highlight .sum-head svg{color:var(--sun)}
+.sum-val{font-size:21px;font-weight:800;color:var(--text);line-height:1.15;letter-spacing:-0.015em}
+.sum-sub{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+/* Forecast Cards (7-Day Refinement & Selected State) */
+.day{
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:11px;
+  padding:16px;
+  border:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(22, 34, 29, 0.92) 0%, rgba(16, 25, 21, 0.96) 100%);
+  -webkit-tap-highlight-color:transparent;
+}
+.day:hover{
+  transform:translateY(-3px);
+  border-color:var(--border-bright);
+  box-shadow:0 12px 26px rgba(0, 0, 0, 0.42);
+  background:linear-gradient(180deg, rgba(26, 42, 35, 0.98) 0%, rgba(19, 28, 24, 0.98) 100%);
+}
+.day:active{
+  transform:translateY(1px) scale(0.985) !important;
+}
+.day.best-day{
+  border-color:rgba(52, 211, 153, 0.42);
+  box-shadow:0 6px 22px rgba(16, 185, 129, 0.08);
+}
+.day.is-selected{
+  border:1.5px solid var(--sun);
+  background:linear-gradient(180deg, rgba(251, 191, 36, 0.1) 0%, rgba(20, 32, 27, 0.98) 55%);
+  box-shadow:0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+.best-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(251, 191, 36, 0.16);
+  color:var(--sun);
+  border:1px solid rgba(251, 191, 36, 0.4);
+  margin-bottom:4px;
+}
+.day-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;width:100%}
+.day-date{font-weight:800;font-size:14px;color:var(--text)}
+.day-subdate{font-size:11.5px;color:var(--muted)}
+.day-hero{display:flex;align-items:baseline;gap:5px;margin:2px 0}
+.day-sun-num{font-size:32px;font-weight:800;line-height:1;color:var(--text);letter-spacing:-0.03em}
+.day.best-day .day-sun-num, .day.is-selected .day-sun-num{color:var(--sun)}
+.day-sun-unit{font-size:12.5px;font-weight:700;color:var(--muted)}
+.day-win{
+  background:rgba(11, 17, 14, 0.65);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+}
+.day-win.has-win{
+  background:rgba(16, 185, 129, 0.11);
+  border-color:rgba(52, 211, 153, 0.34);
+  color:var(--emerald-bright);
+}
+.day-meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:11.5px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+  padding-top:8px;
+  width:100%;
+}
+
+/* Horizontal Sunshine Timeline Visualization */
+.tl-wrap{
+  background:rgba(11, 17, 14, 0.55);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 16px;
+}
+.tl-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted)}
+.tl-legend span{display:inline-flex;align-items:center;gap:5px}
+.tl-dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tl-track{
+  display:grid;
+  grid-template-columns:repeat(12, 1fr);
+  gap:4px;
+}
+.tl-seg{
+  position:relative;
+  height:36px;
+  border-radius:7px;
+  border:1px solid var(--border);
+  background:rgba(255, 255, 255, 0.03);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--muted);
+  transition:transform .16s var(--ease-spring), border-color .16s ease;
+}
+.tl-seg:hover{transform:translateY(-2px);border-color:var(--text);z-index:2}
+.tl-seg.is-rec{
+  background:rgba(16, 185, 129, 0.24);
+  border-color:var(--emerald-bright);
+  color:var(--text);
+  box-shadow:inset 0 0 10px rgba(52, 211, 153, 0.16);
+}
+.tl-seg.is-pot{
+  background:rgba(251, 191, 36, 0.18);
+  border-color:rgba(251, 191, 36, 0.55);
+  color:var(--sun);
+}
+.tl-seg.is-rain{
+  background:rgba(248, 113, 113, 0.16);
+  border-color:rgba(248, 113, 113, 0.45);
+  color:#FCA5A5;
+}
+.tl-axis{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+}
+@media(max-width:600px){
+  .tl-track{grid-template-columns:repeat(6, 1fr);gap:6px}
+  .tl-axis{display:none}
+}
+
+/* Selected Day Inline Detail Panel */
+.detail-panel{
+  border:1px solid rgba(52, 211, 153, 0.38);
+  background:linear-gradient(180deg, rgba(19, 31, 26, 0.96) 0%, rgba(14, 22, 18, 0.98) 100%);
+}
+.detail-grid{
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  gap:18px;
+  margin-top:14px;
+}
+@media(max-width:900px){
+  .detail-grid{grid-template-columns:1fr}
+}
+
+.cv{height:260px;position:relative}
+.note{
+  background:rgba(251, 191, 36, 0.08);
+  border:1px solid rgba(251, 191, 36, 0.28);
+  border-left:3.5px solid var(--sun);
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:13px;
+  color:var(--text);
+}
+.err{
+  background:rgba(248, 113, 113, 0.1);
+  border:1px solid rgba(248, 113, 113, 0.35);
+  border-left:3.5px solid var(--bad);
+}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:rgba(11, 17, 14, 0.45)}
+tr:hover td{background:rgba(255, 255, 255, 0.02)}
+
+.strip{display:flex;gap:5px;flex-wrap:wrap}
+.strip i{
+  width:38px;
+  height:38px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font:700 11.5px 'Space Grotesk',sans-serif;
+  display:grid;
+  place-items:center;
+  font-style:normal;
+  transition:transform .16s var(--ease-spring), border-color .16s ease;
+  cursor:default;
+}
+.strip i:hover{transform:translateY(-2px);border-color:var(--emerald-bright)}
+input[type=range]{width:100%;accent-color:var(--emerald);cursor:pointer}
+
+/* Structured Skeleton Shimmer Loading */
+.sk-wrap{display:grid;gap:18px}
+.sk-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+}
+.sk-line,.sk-box{
+  border-radius:8px;
+  background:linear-gradient(90deg, #17231E 25%, #22342C 50%, #17231E 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes bob{50%{transform:translateY(-3px)}}.bob{animation:bob 2.2s ease-in-out infinite}
+
+/* Modal & Backdrop */
+#modal{
+  position:fixed;
+  inset:0;
+  background:rgba(5, 9, 7, 0.78);
+  backdrop-filter:blur(6px);
+  z-index:60;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+#modal.on{display:flex;animation:fadeIn .22s ease}
+#modal .card{
+  max-width:580px;
+  width:100%;
+  max-height:90vh;
+  overflow:auto;
+  position:relative;
+  border:1px solid var(--border-bright);
+  box-shadow:0 24px 60px rgba(0, 0, 0, 0.65);
+  animation:modalPop .28s var(--ease-out-expo);
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+#backdrop{position:fixed;inset:0;background:rgba(5, 9, 7, 0.7);backdrop-filter:blur(3px);z-index:45;display:none}
+#backdrop.on{display:block;animation:fadeIn .2s ease}
+
+/* Typed Toast Notifications */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:70;display:grid;gap:8px;pointer-events:none}
+.toast{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#111B16;
+  color:var(--text);
+  border:1px solid var(--border-bright);
+  border-left:4px solid var(--emerald);
+  box-shadow:0 12px 30px rgba(0, 0, 0, 0.5);
+  border-radius:10px;
+  padding:10px 15px;
+  font-size:12.5px;
+  font-weight:600;
+  animation:toastIn .28s var(--ease-out-expo) forwards;
+}
+.toast.t-success{border-left-color:var(--ok)}
+.toast.t-error{border-left-color:var(--bad)}
+.toast.t-warn{border-left-color:var(--sun)}
+.toast.t-info{border-left-color:var(--sky)}
+.toast-icon{font-size:14px;line-height:1}
+.toast.leaving{animation:toastOut .22s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+
+details summary{cursor:pointer;font-weight:700;user-select:none;color:var(--text)}
+#mbar{display:none}
+
+@media(max-width:900px){
+  aside{position:fixed;transform:translateX(-100%);width:258px !important}
+  aside.open{transform:none}
+  aside.collapsed .brand-text,aside.collapsed .nav-label,aside.collapsed .side-note{display:block}
+  aside.collapsed .brand{justify-content:space-between;padding:18px 16px}
+  aside.collapsed .brand-left{display:flex}
+  aside.collapsed nav button{justify-content:flex-start;padding:10px 12px}
+  #collapseBtn{display:none}
+  #mbar{display:inline-flex;align-items:center;gap:6px}
+  header,main{padding-left:16px;padding-right:16px}
+  .hero{grid-template-columns:1fr}
+  select{max-width:210px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal-item{opacity:1!important;transform:none!important}
+  .ambient-bg{display:none!important}
+}
+button:focus-visible,select:focus-visible,input:focus-visible,.tl-seg:focus-visible{outline:2px solid var(--emerald-bright);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+</div>
+<div id="scrollProgress" aria-hidden="true"><div id="scrollProgressBar"></div></div>
+<div id="backdrop"></div>
+
+<aside id="side">
+  <div class="brand">
+    <div class="brand-left">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" fill="#FBBF24" stroke="#FBBF24"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b class="px">ECO<span>SCHEED</span></b>
+        <div class="brand-sub">Agro-Weather Intelligence</div>
+      </div>
+    </div>
+    <button id="collapseBtn" class="collapse-btn" title="Perkecil / Perluas Sidebar" aria-label="Perkecil Sidebar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </div>
+  <nav id="nav"></nav>
+  <div class="side-note"><b>Estimasi perencanaan.</b> Hasil dihitung dari prakiraan Open-Meteo dan tidak menjamin singkong mencapai kadar air tertentu. Selalu cek fisik di para-para.</div>
+</aside>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="head-meta">
+      <button id="mbar" class="btn subtle" aria-label="Buka Menu">☰ Menu</button>
+      <span id="crumb" class="chip"></span>
+      <span id="stamp" class="chip load">Memuat…</span>
+    </div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="tools">
+    <select id="locSel" aria-label="Pilih Lokasi IKM"></select>
+    <button id="gpsBtn" class="btn g magnetic" title="Gunakan lokasi GPS HP/perangkat saat ini">📍 GPS HP</button>
+    <button id="sync" class="btn y magnetic" title="Perbarui data prakiraan cuaca"><span class="sync-icon">↻</span> Sync</button>
+  </div>
+</header>
+<main id="app"></main>
+</div>
+
+<div id="modal"><div class="card"><button class="btn subtle" id="mx" style="position:absolute;right:14px;top:14px" aria-label="Tutup">✕</button><div id="mb"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ===== Konfigurasi & State ===== */
+const LOCS = {
+  lampung: {n: 'IKM Sinar Tapioka', r: 'Lampung Tengah, Lampung', lat: -4.865, lon: 105.241, tz: 'Asia/Jakarta'},
+  wonogiri: {n: 'IKM Sumber Pati', r: 'Wonogiri, Jawa Tengah', lat: -7.8142, lon: 110.9234, tz: 'Asia/Jakarta'},
+  kediri: {n: 'IKM Mitra Singkong', r: 'Kediri, Jawa Timur', lat: -7.848, lon: 112.0178, tz: 'Asia/Jakarta'},
+  pati: {n: 'IKM Tani Makmur', r: 'Pati, Jawa Tengah', lat: -6.6152, lon: 111.0531, tz: 'Asia/Jakarta'}
+};
+try {
+  const savedGps = JSON.parse(localStorage.getItem('ecoscheed_gps') || 'null');
+  if (savedGps && savedGps.lat && savedGps.lon) LOCS.gps = savedGps;
+} catch (_) {}
+
+/* Ambang PERENCANAAN: asumsi awal, belum divalidasi ilmiah. Sesuaikan dengan kondisi lapangan IKM. */
+const T = {rad: 400, pop: 40, rainHigh: 60, from: 6, to: 17, minOk: 5, minMid: 3};
+const PAGES = {
+  dashboard: ['Dashboard', 'Pusat Rekomendasi Penjemuran'],
+  sunlight: ['Analisis Sinar', 'Distribusi Penyinaran per Jam'],
+  forecast: ['Prakiraan', 'Prakiraan Cuaca 7 Hari'],
+  planner: ['Perencana', 'Perencana Penjemuran Mingguan'],
+  sim: ['Simulasi', 'Simulasi What-If (Skenario Uji)'],
+  history: ['Riwayat', 'Riwayat Cuaca 7 Hari Terakhir']
+};
+const S = {
+  loc: LOCS.gps ? 'gps' : 'lampung',
+  page: 'dashboard',
+  data: null,
+  day: 0,
+  sim: {peak: 850, pop: 20, onset: 14, rh: 65},
+  charts: [],
+  mc: null,
+  cache: {}
+};
+const $ = id => document.getElementById(id);
+const hh = h => String(h).padStart(2, '0') + ':00';
+const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+/* ===== Smooth Scroll (Lenis) & Top Scroll Progress ===== */
+let lenisInstance = null;
+function updateScrollProgress() {
+  const bar = $('scrollProgressBar');
+  if (!bar) return;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+  bar.style.transform = `scaleX(${progress})`;
+}
+window.addEventListener('scroll', updateScrollProgress, {passive: true});
+window.addEventListener('resize', updateScrollProgress, {passive: true});
+
+function initLenis() {
+  if (prefersReducedMotion() || typeof Lenis === 'undefined') return;
+  lenisInstance = new Lenis({
+    duration: 1.05,
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true
+  });
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    lenisInstance.on('scroll', () => {
+      ScrollTrigger.update();
+      updateScrollProgress();
+    });
+    gsap.ticker.add(time => lenisInstance.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    function raf(time) {
+      lenisInstance.raf(time);
+      updateScrollProgress();
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+  }
+}
+
+/* ===== Micro-Interactions: Ripple, Magnetic CTA, 3D Tilt & Reveal ===== */
+document.addEventListener('click', e => {
+  const target = e.target.closest('.btn, nav button, .day');
+  if (!target || target.disabled || prefersReducedMotion()) return;
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ink = document.createElement('span');
+  ink.className = 'ripple-ink';
+  ink.style.width = ink.style.height = size + 'px';
+  const clientX = e.clientX || (rect.left + rect.width / 2);
+  const clientY = e.clientY || (rect.top + rect.height / 2);
+  ink.style.left = (clientX - rect.left - size / 2) + 'px';
+  ink.style.top = (clientY - rect.top - size / 2) + 'px';
+  target.appendChild(ink);
+  setTimeout(() => ink.remove(), 580);
+});
+
+function initMagneticButtons() {
+  if (prefersReducedMotion() || isTouchDevice()) return;
+  document.querySelectorAll('.magnetic').forEach(btn => {
+    if (btn.dataset.magBound) return;
+    btn.dataset.magBound = '1';
+    btn.addEventListener('mousemove', e => {
+      if (btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+    });
+  });
+}
+
+function initTiltCards() {
+  if (prefersReducedMotion() || isTouchDevice()) return;
+  document.querySelectorAll('.card.day, .card.manga-accent').forEach(card => {
+    if (card.dataset.tiltBound) return;
+    card.dataset.tiltBound = '1';
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const maxTilt = card.classList.contains('day') ? 3.5 : 1.5;
+      const rx = (0.5 - py) * maxTilt * 2;
+      const ry = (px - 0.5) * maxTilt * 2;
+      card.classList.add('tilt-active');
+      card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('tilt-active');
+      card.style.transform = '';
+    });
+  });
+}
+
+let revealObserver = null;
+function initScrollReveal() {
+  const items = Array.from(document.querySelectorAll('#app .card'));
+  if (!items.length) return;
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
+  if (revealObserver) revealObserver.disconnect();
+  items.forEach(el => el.classList.add('reveal-item'));
+  revealObserver = new IntersectionObserver((entries, obs) => {
+    let batch = 0;
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const delay = Math.min(batch * 45, 240);
+      batch++;
+      setTimeout(() => entry.target.classList.add('is-visible'), delay);
+      obs.unobserve(entry.target);
+    });
+  }, {threshold: 0.08, rootMargin: '0px 0px -20px 0px'});
+  items.forEach(el => revealObserver.observe(el));
+}
+
+function splitWords(el) {
+  if (!el || el.dataset.splitDone) return el ? el.querySelectorAll('.word-inner') : [];
+  el.dataset.splitDone = '1';
+  const nodes = Array.from(el.childNodes);
+  el.innerHTML = '';
+  nodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      node.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) el.appendChild(document.createTextNode(' '));
+        else {
+          const wrap = document.createElement('span');
+          wrap.className = 'word-wrap';
+          const inner = document.createElement('span');
+          inner.className = 'word-inner';
+          inner.textContent = part;
+          wrap.appendChild(inner);
+          el.appendChild(wrap);
+        }
+      });
+    } else {
+      el.appendChild(node);
+    }
+  });
+  return el.querySelectorAll('.word-inner');
+}
+
+function initAnimations() {
+  initMagneticButtons();
+  initTiltCards();
+  initScrollReveal();
+  updateScrollProgress();
+
+  if (prefersReducedMotion()) return;
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.getAll().forEach(t => t.kill());
+    document.querySelectorAll('header h1, #app h2, #app h3').forEach(heading => {
+      const words = splitWords(heading);
+      if (!words.length) return;
+      gsap.fromTo(words,
+        {yPercent: 110, opacity: 0},
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power3.out',
+          stagger: 0.032,
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 94%',
+            once: true
+          }
+        }
+      );
+    });
+  }
+}
+
+/* ===== GPS HP & Reverse Geocoding ===== */
+async function usePhoneGPS() {
+  if (!navigator.geolocation) {
+    toast('Browser perangkat Anda tidak mendukung akses GPS', 'error');
+    return;
+  }
+  const btn = $('gpsBtn');
+  btn.disabled = true;
+  btn.textContent = '📡 Mencari…';
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const lat = +pos.coords.latitude.toFixed(4);
+      const lon = +pos.coords.longitude.toFixed(4);
+      let regionLabel = `${lat}, ${lon}`;
+      try {
+        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`);
+        if (res.ok) {
+          const geo = await res.json();
+          const area = geo.locality || geo.city || geo.principalSubdivision;
+          if (area) regionLabel = `${area}${geo.principalSubdivision && geo.principalSubdivision !== area ? ', ' + geo.principalSubdivision : ''}`;
+        }
+      } catch (_) {}
+      LOCS.gps = {n: 'Lokasi GPS Perangkat', r: regionLabel, lat, lon, tz: 'auto'};
+      try { localStorage.setItem('ecoscheed_gps', JSON.stringify(LOCS.gps)); } catch (_) {}
+      S.loc = 'gps';
+      S.day = 0;
+      delete S.cache.gps;
+      renderLocOptions();
+      btn.disabled = false;
+      btn.textContent = '📍 GPS HP';
+      flashButtonSuccess(btn, '✓ GPS Aktif');
+      toast(`Lokasi terdeteksi: ${regionLabel}`, 'success');
+      refresh(true);
+    },
+    err => {
+      btn.disabled = false;
+      btn.textContent = '📍 GPS HP';
+      const msg = err.code === 1
+        ? 'Izin GPS ditolak. Aktifkan izin lokasi di browser Anda.'
+        : 'Gagal membaca GPS perangkat. Pastikan GPS HP aktif.';
+      toast(msg, 'error');
+    },
+    {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}
+  );
+}
+
+/* ===== Data Service (Open-Meteo API) ===== */
+async function load(force) {
+  const L = LOCS[S.loc], c = S.cache[S.loc];
+  if (!force && c && Date.now() - c.at < 30 * 60e3) { S.data = c.d; return; }
+  const q = new URLSearchParams({
+    latitude: L.lat,
+    longitude: L.lon,
+    timezone: L.tz || 'auto',
+    past_days: 7,
+    forecast_days: 7,
+    current: 'temperature_2m,relative_humidity_2m,weather_code',
+    hourly: 'temperature_2m,relative_humidity_2m,precipitation_probability,cloud_cover,shortwave_radiation',
+    daily: 'sunshine_duration,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code'
+  });
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, {signal: ctl.signal});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = parse(await r.json(), L);
+    S.cache[S.loc] = {d, at: Date.now()};
+    S.data = d;
+  } finally { clearTimeout(to); }
+}
+
+function parse(j, L) {
+  const H = j.hourly, by = {};
+  H.time.forEach((t, i) => {
+    const d = t.slice(0, 10);
+    (by[d] = by[d] || []).push({
+      h: +t.slice(11, 13),
+      rad: H.shortwave_radiation[i],
+      cloud: H.cloud_cover[i],
+      pop: H.precipitation_probability[i],
+      t: H.temperature_2m[i],
+      rh: H.relative_humidity_2m[i]
+    });
+  });
+  const D = j.daily, days = D.time.map((date, i) => ({
+    date,
+    sun: D.sunshine_duration[i] == null ? null : D.sunshine_duration[i] / 3600,
+    tmax: D.temperature_2m_max[i],
+    tmin: D.temperature_2m_min ? D.temperature_2m_min[i] : null,
+    pop: D.precipitation_probability_max[i],
+    rain: D.precipitation_sum[i],
+    code: D.weather_code[i],
+    hours: by[date] || []
+  }));
+  const today = Math.max(0, days.findIndex(d => d.date === j.current.time.slice(0, 10)));
+  days.forEach(d => d.a = analyze(d.hours));
+  const resolvedTz = j.timezone || L.tz || 'Asia/Jakarta';
+  const tzAbbr = j.timezone_abbreviation || 'WIB';
+  return {days, today, cur: j.current, at: new Date(), demo: false, L: {...L, resolvedTz, tzAbbr}};
+}
+
+function demo() {
+  const L = LOCS[S.loc], now = new Date(), days = [];
+  for (let i = -7; i < 7; i++) {
+    const dt = new Date(now.getTime() + i * 864e5), date = dt.toISOString().slice(0, 10);
+    const f = .45 + .5 * Math.abs(Math.sin(i * 1.3 + 2)), hours = [];
+    for (let h = 0; h < 24; h++) {
+      const s = Math.sin(Math.PI * (h - 5.5) / 13);
+      hours.push({
+        h,
+        rad: h >= 6 && h <= 18 ? Math.max(0, 900 * f * s) : 0,
+        cloud: Math.round(100 * (1 - f)),
+        pop: Math.round(80 * (1 - f) * (h > 13 ? 1.3 : .7)),
+        t: 25 + 7 * f * Math.max(0, s) + 2,
+        rh: Math.round(90 - 30 * f * Math.max(0, s))
+      });
+    }
+    const d = {date, sun: f * 10.5, tmax: 25 + 9 * f, tmin: 22 + 2 * f, pop: Math.round(85 * (1 - f)), rain: f < .6 ? 8 : 0, code: f > .8 ? 0 : f > .6 ? 2 : 61, hours};
+    d.a = analyze(hours);
+    days.push(d);
+  }
+  return {days, today: 7, cur: {temperature_2m: 30, relative_humidity_2m: 65, weather_code: 2}, at: new Date(), demo: true, L: {...L, resolvedTz: 'Asia/Jakarta', tzAbbr: 'DEMO'}};
+}
+
+/* ===== Mesin Rekomendasi (Rule-Based Window Detection) ===== */
+function analyze(hours) {
+  const day = hours.filter(x => x.h >= T.from && x.h <= T.to);
+  if (!day.length) return null;
+  let best = {s: 0, len: 0}, cur = null;
+  day.forEach(x => {
+    const ok = x.rad >= T.rad && (x.pop ?? 0) < T.pop;
+    if (ok) {
+      if (!cur) cur = {s: x.h, len: 0};
+      cur.len++;
+      if (cur.len > best.len) best = {...cur};
+    } else cur = null;
+  });
+  const pops = day.map(x => x.pop ?? 0), firstRain = day.find(x => (x.pop ?? 0) >= T.rainHigh);
+  const a = {
+    start: best.len ? best.s : null,
+    len: best.len,
+    end: best.len ? best.s + best.len : null,
+    maxPop: Math.max(...pops),
+    firstRain: firstRain ? firstRain.h : null,
+    peak: Math.max(...day.map(x => x.rad)),
+    rh: day.reduce((s, x) => s + x.rh, 0) / day.length,
+    cloud: day.reduce((s, x) => s + x.cloud, 0) / day.length
+  };
+  a.lv = a.len >= T.minOk && a.maxPop < 50 ? 'ok' : a.len >= T.minMid ? 'mid' : 'bad';
+  return a;
+}
+
+const LV = {ok: ['OPTIMAL', 'L-ok'], mid: ['CUKUP', 'L-mid'], bad: ['KURANG', 'L-bad']};
+const LV_ICON = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  mid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+};
+function lvBadge(a) {
+  return a ? `<span class="lv ${LV[a.lv][1]}">${LV_ICON[a.lv]}${LV[a.lv][0]}</span>` : '<span class="lv">N/A</span>';
+}
+function rec(a) {
+  if (!a) return 'Data per jam belum tersedia.';
+  if (!a.len) return `Tidak ada jam yang memenuhi ambang perencanaan (radiasi ≥ ${T.rad} W/m² dan peluang hujan < ${T.pop}%). Disarankan menunda penjemuran terbuka.`;
+  let s = `Mulai penjemuran sekitar pukul ${hh(a.start)}. Rentang waktu penyinaran paling mendukung: ${hh(a.start)}–${hh(a.end)} (±${a.len} jam berturut-turut).`;
+  if (a.end <= T.to) s += ` Kondisi diperkirakan mulai kurang mendukung sekitar ${hh(a.end)}${a.firstRain != null ? ` (peluang hujan ≥ ${T.rainHigh}% terdeteksi mulai ${hh(a.firstRain)})` : ' akibat penurunan radiasi atau peningkatan tutupan awan'}.`;
+  if (a.rh >= 80) s += ' Kelembapan udara siang cukup tinggi (≥ 80%), pastikan lapisan singkong ditebar tipis dan dibalik lebih berkala.';
+  return s;
+}
+function alt() {
+  const D = S.data;
+  const nx = D.days.slice(D.today + 1, D.today + 7).map((x, i) => ({x, i})).filter(o => o.x.a && o.x.a.lv === 'ok').sort((p, q) => q.x.a.len - p.x.a.len)[0];
+  return `Alternatif operasional: tutup para-para dengan terpal, fokuskan tenaga pada proses basah (pengupasan, pemarutan, pengendapan pati) di dalam ruangan.` + (nx ? ` Hari terbaik berikutnya: ${dn(nx.x.date)} (${hh(nx.x.a.start)}–${hh(nx.x.a.end)}).` : ' Belum ada hari optimal dalam prakiraan 7 hari.');
+}
+
+const dn = ds => new Date(ds + 'T12:00:00').toLocaleDateString('id-ID', {weekday: 'short', day: '2-digit', month: 'short'});
+const dnDay = ds => new Date(ds + 'T12:00:00').toLocaleDateString('id-ID', {weekday: 'long'});
+const dnDateOnly = ds => new Date(ds + 'T12:00:00').toLocaleDateString('id-ID', {day: '2-digit', month: 'short'});
+const wc = c => c <= 1 ? 'sunny' : c == 2 ? 'part' : c == 3 || c == 45 || c == 48 ? 'cloud' : c >= 95 ? 'storm' : 'rain';
+const WT = {sunny: 'Cerah', part: 'Berawan sebagian', cloud: 'Berawan', rain: 'Hujan', storm: 'Badai petir'};
+
+function icon(t, s = 38) {
+  const sun = '<circle cx="8" cy="8" r="3.4" fill="#FBBF24" stroke="#FDE047" stroke-width="0.6"/>';
+  const rays = '<path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="#FBBF24" stroke-width="1.3" stroke-linecap="round"/>';
+  const cl = (fill, stroke) => `<path d="M4.5 12.8h7.2a2.3 2.3 0 0 0 .2-4.6 3.4 3.4 0 0 0-6.5-.9A2.6 2.6 0 0 0 4.5 12.8z" fill="${fill}" stroke="${stroke}" stroke-width="0.9"/>`;
+  const b = {
+    sunny: sun + rays,
+    part: '<circle cx="6.2" cy="6.2" r="2.7" fill="#FBBF24"/>' + cl('#CBD5E1', '#64748B'),
+    cloud: cl('#94A3B8', '#475569'),
+    rain: cl('#64748B', '#334155') + '<path d="M5.5 14l-.7 1.6M8.5 14l-.7 1.6M11.5 14l-.7 1.6" stroke="#38BDF8" stroke-width="1.2" stroke-linecap="round"/>',
+    storm: cl('#475569', '#1E293B') + '<polygon points="8.5,12 6.8,14.5 8.3,14.5 7.5,16.5 10.2,13.7 8.7,13.7" fill="#FBBF24"/>'
+  };
+  return `<svg width="${s}" height="${s}" viewBox="0 0 16 16" role="img" aria-label="${WT[t]}">${b[t]}</svg>`;
+}
+
+function scene(a) {
+  const t = a && a.lv === 'bad' ? 'rain' : a && a.lv === 'mid' ? 'part' : 'sunny';
+  const bg = t === 'rain' ? '#0F1B24' : t === 'part' ? '#13241F' : '#152A22';
+  const rack = t === 'rain'
+    ? '<rect x="36" y="50" width="88" height="7" rx="2" fill="#38BDF8" stroke="#0B110E" stroke-width="1.5"/>'
+    : '<rect x="42" y="48" width="76" height="4" rx="1" fill="#FBBF24"/><rect x="36" y="52" width="88" height="5" rx="1.5" fill="#10B981" stroke="#0B110E" stroke-width="1.5"/>';
+  return `<svg viewBox="0 0 160 80" style="width:215px;border:1px solid var(--border-bright);border-radius:12px;background:${bg};box-shadow:inset 0 0 24px rgba(16,185,129,0.12)" role="img" aria-label="Ilustrasi para-para ${t === 'rain' ? 'tertutup terpal' : 'terbuka'}">
+    <rect y="63" width="160" height="17" fill="#0D1914"/>
+    <line x1="0" y1="63" x2="160" y2="63" stroke="#23352D" stroke-width="1"/>
+    ${t !== 'rain' ? '<circle cx="22" cy="18" r="9" fill="#FBBF24" opacity="0.9"/><circle cx="22" cy="18" r="14" fill="#FBBF24" opacity="0.18"/>' : ''}
+    <rect x="86" y="13" width="34" height="7" rx="3.5" fill="#94A3B8" opacity="0.35"/>
+    ${rack}
+    <rect x="44" y="57" width="3" height="10" fill="#475569"/>
+    <rect x="113" y="57" width="3" height="10" fill="#475569"/>
+    <g class="bob">
+      <circle cx="136" cy="48" r="3.5" fill="#FBBF24"/>
+      <rect x="132" y="53" width="8" height="10" rx="2" fill="#10B981"/>
+    </g>
+    ${t === 'rain' ? '<line x1="25" y1="28" x2="22" y2="36" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/><line x1="65" y1="32" x2="62" y2="40" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/><line x1="105" y1="26" x2="102" y2="34" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>' : ''}
+  </svg>`;
+}
+
+/* ===== Toast, Charts & Timeline Builder ===== */
+const TOAST_ICONS = {success: '✓', error: '✕', warn: '⚠', info: 'ℹ'};
+function toast(msg, type = 'info') {
+  const e = document.createElement('div');
+  e.className = `toast t-${type}`;
+  e.innerHTML = `<span class="toast-icon">${TOAST_ICONS[type] || 'ℹ'}</span><span>${msg}</span>`;
+  $('toasts').append(e);
+  setTimeout(() => {
+    e.classList.add('leaving');
+    setTimeout(() => e.remove(), 240);
+  }, 3200);
+}
+
+function flashButtonSuccess(btn, text) {
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.classList.add('success-flash');
+  btn.textContent = text;
+  setTimeout(() => {
+    btn.classList.remove('success-flash');
+    btn.innerHTML = orig;
+  }, 1300);
+}
+
+function killCharts() { S.charts.forEach(c => c.destroy()); S.charts = []; }
+function chart(id, cfg, modal) {
+  const el = $(id);
+  if (!el) return;
+  const c = new Chart(el, cfg);
+  modal ? (S.mc = c) : S.charts.push(c);
+  return c;
+}
+
+function hourly(hours, opts = {}) {
+  const d = hours.filter(x => x.h >= T.from - 1 && x.h <= T.to + 1);
+  return {
+    data: {
+      labels: d.map(x => hh(x.h)),
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Radiasi (W/m²)',
+          data: d.map(x => Math.round(x.rad)),
+          backgroundColor: d.map(x => x.rad >= T.rad && (x.pop ?? 0) < T.pop ? '#FBBF24' : 'rgba(141, 163, 153, 0.22)'),
+          borderColor: d.map(x => x.rad >= T.rad && (x.pop ?? 0) < T.pop ? '#FDE047' : '#344E43'),
+          borderWidth: 1.5,
+          borderRadius: 5,
+          yAxisID: 'y'
+        },
+        {
+          type: 'line',
+          label: 'Peluang hujan (%)',
+          data: d.map(x => x.pop),
+          borderColor: '#38BDF8',
+          backgroundColor: '#38BDF8',
+          borderWidth: 2.2,
+          pointRadius: 3,
+          tension: .3,
+          yAxisID: 'y1'
+        },
+        ...(opts.cloud ? [{
+          type: 'line',
+          label: 'Tutupan awan (%)',
+          data: d.map(x => x.cloud),
+          borderColor: '#94A3B8',
+          borderDash: [4, 4],
+          borderWidth: 1.8,
+          tension: .3,
+          pointRadius: 0,
+          yAxisID: 'y1'
+        }] : [])
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {legend: {position: 'bottom', labels: {color: '#CBD5E1', boxWidth: 12}}},
+      scales: {
+        x: {grid: {color: 'rgba(52, 78, 67, 0.25)'}, ticks: {color: '#8DA399'}},
+        y: {beginAtZero: true, grid: {color: 'rgba(52, 78, 67, 0.28)'}, ticks: {color: '#8DA399'}, title: {display: true, text: 'W/m²', color: '#8DA399'}},
+        y1: {position: 'right', min: 0, max: 100, grid: {drawOnChartArea: false}, ticks: {color: '#38BDF8'}, title: {display: true, text: '%', color: '#38BDF8'}}
+      }
+    }
+  };
+}
+
+const hdr = () => {
+  const D = S.data;
+  return D.demo ? '<div class="note err" style="margin-bottom:16px"><b>MODE DEMO.</b> Data di bawah adalah simulasi sintetis untuk pengujian tampilan karena koneksi API gagal, bukan prakiraan aktual.</div>' : '';
+};
+
+function buildSunshineTimeline(d, tzAbbr) {
+  const hrs = (d.hours || []).filter(x => x.h >= T.from && x.h <= T.to);
+  if (!hrs.length) {
+    return `<div class="tl-wrap"><p class="muted">Data penyinaran per jam tidak tersedia untuk tanggal ini sehingga timeline tidak dapat ditampilkan.</p></div>`;
+  }
+  const a = d.a;
+  return `<div class="tl-wrap">
+    <div class="tl-header">
+      <h3 style="font-size:13.5px">Timeline Penyinaran (${hh(T.from)}–${hh(T.to + 1)} ${tzAbbr || ''})</h3>
+      <div class="tl-legend">
+        <span><i class="tl-dot" style="background:var(--emerald-bright)"></i>Jendela Rekomendasi</span>
+        <span><i class="tl-dot" style="background:var(--sun)"></i>Penyinaran Potensial</span>
+        <span><i class="tl-dot" style="background:rgba(255,255,255,0.14)"></i>Kurang Ideal</span>
+        <span><i class="tl-dot" style="background:var(--bad)"></i>Risiko Hujan ≥${T.rainHigh}%</span>
+      </div>
+    </div>
+    <div class="tl-track">
+      ${hrs.map(x => {
+        const inWin = a && a.len && x.h >= a.start && x.h < a.end;
+        const isPot = !inWin && x.rad >= T.rad && (x.pop ?? 0) < T.pop;
+        const isRain = !inWin && !isPot && (x.pop ?? 0) >= T.rainHigh;
+        const cls = inWin ? 'is-rec' : isPot ? 'is-pot' : isRain ? 'is-rain' : '';
+        const statusText = inWin ? 'Jendela Rekomendasi' : isPot ? 'Potensial (Terpisah)' : isRain ? 'Risiko Hujan Tinggi' : 'Radiasi Rendah / Berawan';
+        return `<div class="tl-seg ${cls}" tabindex="0" title="${hh(x.h)} — ${statusText} | Radiasi: ${Math.round(x.rad)} W/m² | Hujan: ${x.pop ?? 0}% | RH: ${Math.round(x.rh)}%">
+          <span>${String(x.h).padStart(2, '0')}</span>
+          <span style="font-size:9px;opacity:.8">${Math.round(x.rad)}W</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="tl-axis">
+      <span>06:00 Pagi</span>
+      <span>09:00</span>
+      <span>12:00 Siang</span>
+      <span>15:00</span>
+      <span>18:00 Sore</span>
+    </div>
+  </div>`;
+}
+
+/* ===== Skeleton Shimmer Placeholder (Zero CLS) ===== */
+function renderSkeleton() {
+  if (S.page === 'forecast') {
+    return `<div class="sk-wrap" aria-busy="true" aria-label="Memuat prakiraan 7 hari">
+      <div class="sk-card">
+        <div class="sk-line" style="width:38%;height:20px;margin-bottom:8px"></div>
+        <div class="sk-line" style="width:52%;height:13px;margin-bottom:16px"></div>
+        <div class="g g4">${Array.from({length: 4}, () => `<div class="sk-box" style="height:86px"></div>`).join('')}</div>
+      </div>
+      <div class="g g7">${Array.from({length: 7}, () => `<div class="sk-card" style="height:195px"></div>`).join('')}</div>
+    </div>`;
+  }
+  return `<div class="sk-wrap" aria-busy="true" aria-label="Memuat data cuaca">
+    <div class="sk-card" style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center">
+      <div>
+        <div class="sk-line" style="width:42%;height:14px;margin-bottom:10px"></div>
+        <div class="sk-line" style="width:58%;height:24px;margin-bottom:14px"></div>
+        <div class="sk-box" style="width:100%;height:68px;margin-bottom:10px"></div>
+        <div class="sk-line" style="width:65%;height:12px"></div>
+      </div>
+      <div class="sk-box" style="width:215px;height:105px"></div>
+    </div>
+    <div class="g g4">
+      ${Array.from({length: 4}, () => `<div class="sk-card">
+        <div class="sk-line" style="width:65%;height:13px;margin-bottom:12px"></div>
+        <div class="sk-line" style="width:52%;height:32px;margin-bottom:10px"></div>
+        <div class="sk-line" style="width:80%;height:12px"></div>
+      </div>`).join('')}
+    </div>
+    <div class="sk-card">
+      <div class="sk-line" style="width:38%;height:16px;margin-bottom:8px"></div>
+      <div class="sk-line" style="width:54%;height:12px;margin-bottom:14px"></div>
+      <div class="sk-box" style="width:100%;height:240px"></div>
+    </div>
+  </div>`;
+}
+
+/* ===== Halaman ===== */
+const P = {
+  dashboard(D) {
+    const t = D.days[D.today], a = t.a, c = D.cur;
+    return hdr() + `<div class="g">
+      <div class="card manga-accent hero">
+        <div>
+          <span class="muted"><b style="color:var(--emerald-bright)">${D.L.n}</b> · ${D.L.r} (${D.L.lat}, ${D.L.lon})</span>
+          <h2 style="margin-top:4px">Rekomendasi hari ini ${lvBadge(a)}</h2>
+          <p class="rec">${rec(a)}</p>
+          ${a && a.lv === 'bad' ? `<div class="note">${alt()}</div>` : ''}
+          <p class="muted" style="margin-top:8px">Estimasi perencanaan dari prakiraan cuaca (${D.L.resolvedTz}), bukan jaminan kadar air singkong.</p>
+        </div>
+        ${scene(a)}
+      </div>
+      <div class="g g4">
+        <div class="card"><span class="muted">Cuaca saat ini</span><div style="display:flex;gap:10px;align-items:center;margin-top:8px">${icon(wc(c.weather_code), 38)}<div><div class="big">${f1(c.temperature_2m)}°C</div><span class="muted">${WT[wc(c.weather_code)]} · RH ${c.relative_humidity_2m}%</span></div></div></div>
+        <div class="card"><span class="muted">Durasi sinar matahari</span><div class="big" style="margin-top:8px;color:var(--sun)">${t.sun == null ? '–' : f1(t.sun)} <small style="font-size:15px;font-weight:700;color:var(--muted)">jam</small></div><span class="muted">Puncak radiasi ${a ? Math.round(a.peak) : '–'} W/m²</span></div>
+        <div class="card"><span class="muted">Jendela jemur mendukung</span><div class="big" style="margin-top:8px;color:var(--emerald-bright)">${a && a.len ? a.len + ' <small style="font-size:15px;font-weight:700;color:var(--muted)">jam</small>' : '–'}</div><span class="muted">${a && a.len ? hh(a.start) + '–' + hh(a.end) + ' ' + D.L.tzAbbr : 'Tidak ada jendela'}</span></div>
+        <div class="card"><span class="muted">Risiko hujan hari ini</span><div class="big" style="margin-top:8px">${t.pop ?? '–'}%</div><span class="muted">${a && a.firstRain != null ? 'Hujan tinggi mulai ' + hh(a.firstRain) : 'Tidak ada jam ≥ ' + T.rainHigh + '%'} · ${t.rain == null ? '' : f1(t.rain) + ' mm'}</span></div>
+      </div>
+      <div class="card"><h3>Radiasi dan peluang hujan per jam (hari ini)</h3><p class="muted" style="margin-top:2px">Batang emas = jam yang memenuhi ambang jemur (radiasi ≥ ${T.rad} W/m² & hujan &lt; ${T.pop}%).</p><div class="cv" style="margin-top:12px"><canvas id="c1"></canvas></div></div>
+      <details class="card"><summary>Bagaimana rekomendasi ini dihitung?</summary>${how()}</details>
+    </div>`;
+  },
+  sunlight(D) {
+    const d = D.days[D.today + S.day] || D.days[D.today], a = d.a;
+    const opts = D.days.slice(D.today, D.today + 7).map((x, i) => `<option value="${i}" ${i == S.day ? 'selected' : ''}>${dn(x.date)}</option>`).join('');
+    return hdr() + `<div class="g">
+      <div class="card" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center">
+        <div><h2>Distribusi penyinaran ${dn(d.date)} ${lvBadge(a)}</h2><p class="muted" style="margin-top:3px">Sinar prakiraan ${d.sun == null ? '–' : f1(d.sun)} jam · rata-rata awan siang ${a ? Math.round(a.cloud) : '–'}% · RH siang ${a ? Math.round(a.rh) : '–'}%</p></div>
+        <select id="daySel" aria-label="Pilih hari">${opts}</select>
+      </div>
+      <div class="card"><div class="cv" style="height:300px"><canvas id="c1"></canvas></div></div>
+      <div class="card"><h3>Status tiap jam (${T.from}:00–${T.to + 1}:00)</h3>
+        <div class="strip" style="margin:12px 0">${d.hours.filter(x => x.h >= T.from && x.h <= T.to).map(x => {
+          const ok = x.rad >= T.rad && (x.pop ?? 0) < T.pop;
+          const highRain = (x.pop ?? 0) >= T.rainHigh && !ok;
+          const bg = ok ? 'rgba(251, 191, 36, 0.2)' : highRain ? 'rgba(248, 113, 113, 0.2)' : 'rgba(255, 255, 255, 0.04)';
+          const bd = ok ? '#FBBF24' : highRain ? '#F87171' : '#23352D';
+          const fg = ok ? '#FDE047' : highRain ? '#FCA5A5' : '#8DA399';
+          return `<i style="background:${bg};border-color:${bd};color:${fg}" title="${hh(x.h)}: ${Math.round(x.rad)} W/m², hujan ${x.pop ?? 0}%">${String(x.h).padStart(2, '0')}</i>`;
+        }).join('')}</div>
+        <p class="muted">Emas = mendukung · abu gelap = radiasi rendah atau hujan sedang · merah = peluang hujan tinggi (≥ ${T.rainHigh}%). Arahkan kursor untuk detail.</p>
+      </div>
+      <div class="card"><h3>Faktor yang memengaruhi</h3>
+        <ul style="padding-left:18px;margin-top:8px;display:grid;gap:5px">
+          <li><b>Radiasi / sinar (utama):</b> menentukan jam yang layak. Ambang perencanaan ≥ ${T.rad} W/m².</li>
+          <li><b>Peluang hujan (risiko):</b> jam dengan peluang ≥ ${T.pop}% tidak dihitung dalam jendela jemur.</li>
+          <li><b>Kelembapan (pendukung):</b> memberi catatan frekuensi pembalikan singkong, tidak mengubah durasi jendela.</li>
+          <li><b>Suhu udara:</b> informasi pelengkap. Suhu tinggi saja tidak menjamin pengeringan optimal bila radiasi rendah.</li>
+        </ul>
+      </div>
+    </div>`;
+  },
+  forecast(D) {
+    const ds = D.days.slice(D.today, D.today + 7);
+    const ranked = [...ds].filter(d => d.a).sort((x, y) => (y.a.len - x.a.len) || ((y.sun || 0) - (x.sun || 0)));
+    const bestDay = ranked[0];
+    const bestDate = bestDay && bestDay.a && bestDay.a.len ? bestDay.date : null;
+    const totalSun = ds.reduce((s, d) => s + (d.sun || 0), 0);
+    const selIdx = Math.min(Math.max(0, S.day), Math.max(0, ds.length - 1));
+    const selDay = ds[selIdx] || ds[0];
+    const sa = selDay.a;
+
+    return hdr() + `<div class="g">
+      <div class="card manga-accent">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+          <div>
+            <h2>Ringkasan Penyinaran 7 Hari · ${D.L.r}</h2>
+            <p class="muted" style="margin-top:2px">Pilih salah satu kartu hari untuk memeriksa timeline penyinaran dan analisis detail di bawah.</p>
+          </div>
+          ${bestDay ? lvBadge(bestDay.a) : ''}
+        </div>
+        <div class="summary-strip">
+          <div class="sum-item highlight">
+            <div class="sum-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Rekomendasi Hari Terbaik</div>
+            <div class="sum-val" style="color:var(--sun)">${bestDate ? dn(bestDay.date) : 'Belum ada hari optimal'}</div>
+            <div class="sum-sub">${bestDate ? `Estimasi sinar ${bestDay.sun == null ? '–' : f1(bestDay.sun)} jam · Jendela ${bestDay.a.len} jam` : 'Semua hari berada di bawah ambang perencanaan'}</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Recommended Drying Window</div>
+            <div class="sum-val" style="color:var(--emerald-bright)">${bestDate ? `${hh(bestDay.a.start)}–${hh(bestDay.a.end)}` : '–'}</div>
+            <div class="sum-sub">${bestDate ? `Pada ${dn(bestDay.date)} (${D.L.tzAbbr || 'Waktu Lokal'})` : 'Tunda penjemuran terbuka'}</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>Total Estimasi Sinar</div>
+            <div class="sum-val">${f1(totalSun)} <span style="font-size:13px;font-weight:700;color:var(--muted)">jam / 7 hari</span></div>
+            <div class="sum-sub">Rata-rata ${f1(totalSun / Math.max(1, ds.length))} jam penyinaran per hari</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Catatan Perencanaan</div>
+            <div class="sum-val" style="font-size:13.5px;font-weight:700;line-height:1.4">${bestDay && bestDay.a && bestDay.a.lv === 'ok' ? 'Prioritaskan penjemuran batch penuh pada hari terbaik.' : 'Siapkan terpal pelindung & tebar irisan singkong lebih tipis.'}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g g7">${ds.map((d, i) => {
+        const isBest = bestDate && d.date === bestDate;
+        const isSel = i === selIdx;
+        return `<button class="card day ${isBest ? 'best-day' : ''} ${isSel ? 'is-selected' : ''}" data-sel-day="${i}" aria-pressed="${isSel}">
+          <div style="width:100%">
+            ${isBest ? `<div class="best-pill">★ Terbaik</div>` : ''}
+            <div class="day-top">
+              <div>
+                <div class="day-date">${i === 0 ? 'Hari Ini' : dnDay(d.date)}</div>
+                <div class="day-subdate">${dnDateOnly(d.date)}</div>
+              </div>
+              ${icon(wc(d.code), 30)}
+            </div>
+          </div>
+          <div>
+            <div class="day-hero">
+              <span class="day-sun-num">${d.sun == null ? '–' : f1(d.sun)}</span>
+              <span class="day-sun-unit">jam sinar</span>
+            </div>
+            <div style="margin-top:4px">${lvBadge(d.a)}</div>
+          </div>
+          <div class="day-win ${d.a && d.a.len ? 'has-win' : ''}">
+            <span style="color:var(--muted);font-weight:600">Jendela</span>
+            <span>${d.a && d.a.len ? `${hh(d.a.start)}–${hh(d.a.end)}` : 'Tidak ada'}</span>
+          </div>
+          <div class="day-meta">
+            <span title="Suhu maksimum">${Math.round(d.tmax)}°C</span>
+            <span title="Kelembapan siang">RH ${d.a ? Math.round(d.a.rh) : '–'}%</span>
+            <span title="Peluang hujan">☂ ${d.pop ?? '–'}%</span>
+          </div>
+        </button>`;
+      }).join('')}
+      </div>
+
+      <section class="card detail-panel" id="dayDetailPanel" aria-live="polite">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="chip" style="color:var(--sun);border-color:rgba(251,191,36,0.35)">Detail Hari Terpilih</span>
+              <h2>${selIdx === 0 ? 'Hari Ini · ' : ''}${dn(selDay.date)}</h2>
+              ${lvBadge(sa)}
+            </div>
+            <p class="muted" style="margin-top:4px">${WT[wc(selDay.code)]} · Suhu ${selDay.tmin != null ? Math.round(selDay.tmin) + '–' : ''}${Math.round(selDay.tmax)}°C · Kelembapan siang ${sa ? Math.round(sa.rh) : '–'}% · Peluang hujan maks ${selDay.pop ?? '–'}%</p>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn subtle" id="prevDayBtn" ${selIdx <= 0 ? 'disabled' : ''} aria-label="Hari sebelumnya">← Sebelumnya</button>
+            <button class="btn subtle" id="nextDayBtn" ${selIdx >= ds.length - 1 ? 'disabled' : ''} aria-label="Hari berikutnya">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:12px;font-weight:600;line-height:1.55">${rec(sa)}${sa && sa.lv === 'bad' ? ' ' + alt() : ''}</div>
+
+        <div style="margin-top:14px">${buildSunshineTimeline(selDay, D.L.tzAbbr)}</div>
+
+        <div class="detail-grid">
+          <div>
+            <h3 style="margin-bottom:4px">Estimasi Penyinaran & Peluang Hujan per Jam</h3>
+            <p class="muted" style="margin-bottom:8px">Batang emas menandakan jam yang memenuhi syarat radiasi dan risiko hujan rendah.</p>
+            <div class="cv" style="height:230px"><canvas id="c1"></canvas></div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:4px">Tren Durasi Penyinaran 7 Hari</h3>
+            <p class="muted" style="margin-bottom:8px">Perbandingan estimasi lama sinar matahari harian (batang terpilih disorot emas).</p>
+            <div class="cv" style="height:230px"><canvas id="c2"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  },
+  planner(D) {
+    const ds = D.days.slice(D.today, D.today + 7), best = ds.filter(d => d.a && d.a.lv === 'ok'), bad = ds.filter(d => !d.a || d.a.lv === 'bad');
+    const top = [...ds].filter(d => d.a).sort((x, y) => y.a.len - x.a.len)[0];
+    return hdr() + `<div class="g">
+      <div class="g g2">
+        <div class="card L-ok"><h3>Hari yang lebih mendukung</h3><p style="margin-top:6px;font-weight:700;color:var(--emerald-bright)">${best.length ? best.map(d => dn(d.date)).join(', ') : 'Belum ada hari yang mendukung penuh.'}</p>${top && top.a.len ? `<p class="muted" style="margin-top:4px">Jendela terpanjang: <b style="color:var(--text)">${dn(top.date)}</b> (${top.a.len} jam, ${hh(top.a.start)}–${hh(top.a.end)}).</p>` : ''}</div>
+        <div class="card L-bad"><h3>Hari kurang mendukung</h3><p style="margin-top:6px;font-weight:700;color:var(--bad)">${bad.length ? bad.map(d => dn(d.date)).join(', ') : 'Tidak ada.'}</p><p class="muted" style="margin-top:4px">Alihkan tenaga kerja ke proses basah (kupas, parut, pengendapan) atau pengering mekanis cadangan.</p></div>
+      </div>
+      <div class="card"><h3>Perbandingan antarhari</h3><p class="muted" style="margin-top:2px">Jam jendela mendukung (batang emas) vs durasi sinar prakiraan harian (garis zamrud).</p><div class="cv" style="margin-top:12px"><canvas id="c1"></canvas></div></div>
+      <div class="card" style="overflow-x:auto"><h3>Rencana operasional sederhana</h3>
+        <table style="margin-top:12px"><thead><tr><th>Hari</th><th>Status</th><th>Mulai–selesai</th><th>Saran operasional</th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${dn(d.date)}</b></td><td>${lvBadge(d.a)}</td><td>${d.a && d.a.len ? hh(d.a.start) + '–' + hh(d.a.end) : '–'}</td><td>${d.a ? d.a.lv === 'ok' ? 'Jemur batch penuh, tebar tipis merata, balik berkala.' : d.a.lv === 'mid' ? 'Jemur batch separuh, siapkan terpal penutup cepat.' : 'Tunda penjemuran terbuka.' : '–'}</td></tr>`).join('')}</tbody></table>
+        <p class="muted" style="margin-top:10px">Estimasi lama pengeringan satu batch hingga kadar air standar tapioka (±12–14%) tidak dihitung otomatis karena bergantung pada ketebalan irisan/ampok dan pengecekan langsung di lapangan.</p>
+      </div>
+    </div>`;
+  },
+  sim(D) {
+    const p = S.sim, a = analyze(simHours(p)), real = D.days[D.today].a;
+    const sl = (k, l, min, max, st, u) => `<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><label for="s_${k}"><b>${l}</b></label><span id="v_${k}" style="font-weight:800;color:var(--emerald-bright)">${p[k]}${u}</span></div><input id="s_${k}" type="range" min="${min}" max="${max}" step="${st}" value="${p[k]}"></div>`;
+    return `<div class="g">
+      <div class="note"><span class="chip sim">SIMULATION</span> Parameter di halaman ini adalah skenario uji pengguna, terpisah sepenuhnya dari data prakiraan aktual API.</div>
+      <div class="g g2">
+        <div class="card g"><h3>Atur skenario cuaca</h3>
+          ${sl('peak', 'Radiasi matahari puncak', 0, 1000, 25, ' W/m²')}
+          ${sl('pop', 'Peluang hujan setelah onset', 0, 100, 5, '%')}
+          ${sl('onset', 'Jam mulai hujan berpeluang', 8, 17, 1, ':00')}
+          ${sl('rh', 'Kelembapan relatif rata-rata', 35, 100, 1, '%')}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn subtle" data-p="peak">Kemarau Cerah</button>
+            <button class="btn subtle" data-p="mix">Berawan Sebagian</button>
+            <button class="btn subtle" data-p="rain">Hujan Sore</button>
+            <button class="btn y magnetic" data-p="real">Samakan Hari Ini</button>
+          </div>
+        </div>
+        <div class="card"><h3>Hasil simulasi <span id="sl">${lvBadge(a)}</span></h3>
+          <p id="sr" style="font-weight:600;margin:10px 0">${rec(a)}</p>
+          <p class="muted" id="sc">Perbandingan data aktual hari ini: <b style="color:var(--text)">${real ? LV[real.lv][0] + (real.len ? ' (' + hh(real.start) + '–' + hh(real.end) + ')' : '') : '–'}</b></p>
+          <div class="cv" style="margin-top:12px"><canvas id="c1"></canvas></div>
+        </div>
+      </div>
+    </div>`;
+  },
+  history(D) {
+    const ds = D.days.slice(0, D.today);
+    return hdr() + `<div class="g">
+      <div class="note"><b>Catatan sumber data:</b> ${D.demo ? 'DEMO sintetis.' : 'Data historis jangka pendek dari Open-Meteo (parameter past_days), berbasis model reanalisis meteorologi, bukan pengukuran stasiun lapangan.'}</div>
+      <div class="card" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <div><h2>${ds.length} hari terakhir · ${D.L.r}</h2><p class="muted" style="margin-top:2px">Rata-rata sinar ${f1(ds.reduce((s, d) => s + (d.sun || 0), 0) / Math.max(1, ds.length))} jam/hari · total hujan ${f1(ds.reduce((s, d) => s + (d.rain || 0), 0))} mm</p></div>
+        <button class="btn y magnetic" id="csv">⬇ Export CSV</button>
+      </div>
+      <div class="card"><div class="cv"><canvas id="c1"></canvas></div></div>
+      <div class="card" style="overflow-x:auto">
+        <table><thead><tr><th>Tanggal</th><th>Sinar (jam)</th><th>Suhu maks</th><th>Hujan (mm)</th><th>Jendela jemur*</th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${dn(d.date)}</b></td><td>${d.sun == null ? '–' : f1(d.sun)}</td><td>${Math.round(d.tmax)}°C</td><td>${d.rain == null ? '–' : f1(d.rain)}</td><td>${d.a && d.a.len ? hh(d.a.start) + '–' + hh(d.a.end) : '–'}</td></tr>`).join('')}</tbody></table>
+        <p class="muted" style="margin-top:10px">*Dihitung ulang dengan aturan yang sama dari data radiasi per jam; peluang hujan masa lalu yang kosong pada arsip model diperlakukan sebagai 0%.</p>
+      </div>
+    </div>`;
+  }
+};
+
+function how() {
+  return `<ol style="padding-left:18px;margin-top:10px;display:grid;gap:5px">
+    <li>Mengambil prakiraan per jam Open-Meteo (radiasi gelombang pendek, tutupan awan, peluang hujan, suhu, dan kelembapan) sesuai koordinat dan zona waktu lokasi IKM.</li>
+    <li>Setiap jam antara pukul <b>${T.from}:00–${T.to + 1}:00</b> dinilai <b>mendukung</b> bila radiasi ≥ <b>${T.rad} W/m²</b> dan peluang hujan &lt; <b>${T.pop}%</b>.</li>
+    <li><b>Jendela jemur</b> adalah rentetan jam mendukung berturut-turut yang paling panjang pada hari tersebut.</li>
+    <li>Status rekomendasi: <b>Optimal</b> bila jendela ≥ ${T.minOk} jam dan peluang hujan maks &lt; 50%; <b>Cukup</b> bila ≥ ${T.minMid} jam; selain itu <b>Kurang</b>.</li>
+    <li>Suhu dan kelembapan menjadi informasi pendukung untuk manajemen pembalikan, bukan penentu utama skor.</li>
+  </ol>
+  <p class="muted" style="margin-top:8px">Ambang batas di atas adalah <b>asumsi perencanaan awal (belum divalidasi secara ilmiah)</b> dan berfungsi sebagai alat bantu keputusan.</p>`;
+}
+function simHours(p) {
+  return Array.from({length: 24}, (_, h) => ({
+    h,
+    rad: h >= 6 && h <= 18 ? Math.max(0, p.peak * Math.sin(Math.PI * (h - 5.5) / 13)) : 0,
+    cloud: Math.round(100 - p.peak / 10),
+    pop: h >= p.onset ? p.pop : Math.round(p.pop / 3),
+    t: 30,
+    rh: p.rh
+  }));
+}
+
+/* ===== Router, Charts & Event Bindings ===== */
+function initCharts() {
+  killCharts();
+  Chart.defaults.font.family = "'Plus Jakarta Sans'";
+  Chart.defaults.color = '#8DA399';
+  const D = S.data;
+  if (!D) return;
+  if (S.page === 'dashboard') chart('c1', hourly(D.days[D.today].hours));
+  if (S.page === 'sunlight') {
+    const d = D.days[D.today + S.day] || D.days[D.today];
+    chart('c1', hourly(d.hours, {cloud: true}));
+  }
+  if (S.page === 'forecast') {
+    const ds = D.days.slice(D.today, D.today + 7);
+    const selIdx = Math.min(Math.max(0, S.day), Math.max(0, ds.length - 1));
+    const selDay = ds[selIdx] || ds[0];
+    chart('c1', hourly(selDay.hours, {cloud: false}));
+    chart('c2', {
+      type: 'bar',
+      data: {
+        labels: ds.map((d, i) => i === 0 ? 'Hari Ini' : dn(d.date).split(',')[0]),
+        datasets: [{
+          label: 'Estimasi Sinar (jam)',
+          data: ds.map(d => d.sun == null ? 0 : +f1(d.sun)),
+          backgroundColor: ds.map((_, i) => i === selIdx ? '#FBBF24' : 'rgba(16, 185, 129, 0.35)'),
+          borderColor: ds.map((_, i) => i === selIdx ? '#FDE047' : '#34D399'),
+          borderWidth: 1.5,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {legend: {display: false}},
+        scales: {
+          x: {grid: {display: false}, ticks: {color: '#8DA399'}},
+          y: {beginAtZero: true, grid: {color: 'rgba(52, 78, 67, 0.28)'}, ticks: {color: '#8DA399'}, title: {display: true, text: 'jam', color: '#8DA399'}}
+        }
+      }
+    });
+  }
+  if (S.page === 'planner') {
+    const ds = D.days.slice(D.today, D.today + 7);
+    chart('c1', {
+      data: {
+        labels: ds.map(d => dn(d.date)),
+        datasets: [
+          {type: 'bar', label: 'Jendela mendukung (jam)', data: ds.map(d => d.a ? d.a.len : 0), backgroundColor: '#FBBF24', borderColor: '#FDE047', borderWidth: 1.5, borderRadius: 5},
+          {type: 'line', label: 'Sinar prakiraan (jam)', data: ds.map(d => d.sun), borderColor: '#34D399', backgroundColor: '#34D399', borderWidth: 2.2, pointRadius: 4, tension: .25}
+        ]
+      },
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {color: '#CBD5E1'}}}, scales: {x: {grid: {color: 'rgba(52, 78, 67, 0.28)'}}, y: {beginAtZero: true, grid: {color: 'rgba(52, 78, 67, 0.28)'}, title: {display: true, text: 'jam'}}}}
+    });
+  }
+  if (S.page === 'sim') chart('c1', hourly(simHours(S.sim), {cloud: false}));
+  if (S.page === 'history') {
+    const ds = D.days.slice(0, D.today);
+    chart('c1', {
+      data: {
+        labels: ds.map(d => dn(d.date)),
+        datasets: [
+          {type: 'bar', label: 'Hujan (mm)', data: ds.map(d => d.rain), backgroundColor: 'rgba(56, 189, 248, 0.3)', borderColor: '#38BDF8', borderWidth: 1.5, borderRadius: 5, yAxisID: 'y1'},
+          {type: 'line', label: 'Sinar (jam)', data: ds.map(d => d.sun), borderColor: '#FBBF24', backgroundColor: '#FBBF24', borderWidth: 2.2, pointRadius: 4, tension: .25, yAxisID: 'y'}
+        ]
+      },
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {color: '#CBD5E1'}}}, scales: {x: {grid: {color: 'rgba(52, 78, 67, 0.28)'}}, y: {beginAtZero: true, grid: {color: 'rgba(52, 78, 67, 0.28)'}, title: {display: true, text: 'jam'}}, y1: {position: 'right', beginAtZero: true, grid: {drawOnChartArea: false}, ticks: {color: '#38BDF8'}, title: {display: true, text: 'mm', color: '#38BDF8'}}}}
+    });
+  }
+}
+
+function bind() {
+  const D = S.data;
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => openDay(+b.dataset.d));
+  if (S.page === 'forecast') {
+    document.querySelectorAll('[data-sel-day]').forEach(b => b.onclick = () => {
+      S.day = +b.dataset.selDay;
+      render(false);
+    });
+    const prevBtn = $('prevDayBtn'), nextBtn = $('nextDayBtn');
+    if (prevBtn) prevBtn.onclick = () => { if (S.day > 0) { S.day--; render(false); } };
+    if (nextBtn) nextBtn.onclick = () => { if (S.day < 6) { S.day++; render(false); } };
+  }
+  if (S.page === 'sunlight') $('daySel').onchange = e => { S.day = +e.target.value; render(); };
+  if (S.page === 'history') $('csv').onclick = e => {
+    const ds = D.days.slice(0, D.today);
+    const rows = [['tanggal', 'sinar_jam', 'suhu_maks_c', 'hujan_mm', 'jendela_mulai', 'jendela_selesai', 'sumber']].concat(
+      ds.map(d => [
+        d.date,
+        d.sun == null ? '' : f1(d.sun),
+        d.tmax,
+        d.rain ?? '',
+        d.a && d.a.len ? hh(d.a.start) : '',
+        d.a && d.a.len ? hh(d.a.end) : '',
+        D.demo ? 'DEMO' : 'Open-Meteo'
+      ])
+    );
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], {type: 'text/csv'}));
+    a.download = `ecoscheed_${S.loc}_riwayat.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    flashButtonSuccess(e.currentTarget, '✓ Tersimpan');
+    toast('File CSV riwayat berhasil diunduh', 'success');
+  };
+  if (S.page === 'sim') {
+    const upd = () => {
+      const p = S.sim;
+      ['peak', 'pop', 'onset', 'rh'].forEach(k => {
+        p[k] = +$('s_' + k).value;
+        $('v_' + k).textContent = p[k] + (k == 'peak' ? ' W/m²' : k == 'onset' ? ':00' : '%');
+      });
+      const a2 = analyze(simHours(p));
+      $('sl').innerHTML = lvBadge(a2);
+      $('sr').textContent = rec(a2);
+      const c = S.charts[0], h = hourly(simHours(p));
+      c.data = h.data;
+      c.update('none');
+    };
+    ['peak', 'pop', 'onset', 'rh'].forEach(k => $('s_' + k).oninput = upd);
+    const PR = {
+      peak: {peak: 950, pop: 5, onset: 17, rh: 52},
+      mix: {peak: 600, pop: 30, onset: 14, rh: 73},
+      rain: {peak: 700, pop: 80, onset: 13, rh: 85}
+    };
+    document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      const t = b.dataset.p, a = D.days[D.today].hours.filter(x => x.h >= T.from && x.h <= T.to);
+      S.sim = t === 'real'
+        ? {peak: Math.round(Math.max(...a.map(x => x.rad))), pop: D.days[D.today].pop ?? 0, onset: 14, rh: Math.round(D.days[D.today].a.rh)}
+        : {...PR[t]};
+      render();
+      toast('Preset skenario dimuat (SIMULATION)', 'info');
+    });
+  }
+}
+
+function openDay(i) {
+  const D = S.data, d = D.days[D.today + i], a = d.a;
+  $('mb').innerHTML = `<h2 style="padding-right:44px">${dn(d.date)} · ${D.L.r}</h2>
+    <p style="margin:8px 0">${lvBadge(a)} ${D.demo ? '<span class="chip demo">DEMO</span>' : ''}</p>
+    <p style="font-weight:600">${rec(a)}</p>
+    <div class="cv" style="height:220px;margin:12px 0"><canvas id="mc"></canvas></div>
+    <div class="g g4" style="grid-template-columns:repeat(2,1fr);gap:10px">
+      <div class="sum-item"><div class="sum-head">Sinar matahari</div><div class="sum-val" style="color:var(--sun)">${d.sun == null ? '–' : f1(d.sun)} jam</div></div>
+      <div class="sum-item"><div class="sum-head">Suhu maksimum</div><div class="sum-val">${Math.round(d.tmax)}°C</div></div>
+      <div class="sum-item"><div class="sum-head">RH siang</div><div class="sum-val">${a ? Math.round(a.rh) : '–'}%</div></div>
+      <div class="sum-item"><div class="sum-head">Peluang hujan</div><div class="sum-val">${d.pop ?? '–'}%</div></div>
+    </div>
+    ${a && a.lv === 'bad' ? `<p class="note" style="margin-top:12px">${alt()}</p>` : ''}
+    <p class="muted" style="margin-top:10px">Estimasi perencanaan, bukan jaminan kadar air.</p>`;
+  $('modal').classList.add('on');
+  if (S.mc) S.mc.destroy();
+  chart('mc', hourly(d.hours), true);
+}
+function closeModal() {
+  $('modal').classList.remove('on');
+  if (S.mc) { S.mc.destroy(); S.mc = null; }
+}
+function toggleSidebar(forceClose) {
+  const open = forceClose ? false : !$('side').classList.contains('open');
+  $('side').classList.toggle('open', open);
+  $('backdrop').classList.toggle('on', open);
+}
+
+function setStamp() {
+  const D = S.data, e = $('stamp');
+  if (!D) { e.className = 'chip load'; e.textContent = 'Memuat…'; return; }
+  e.className = 'chip ' + (D.demo ? 'demo' : 'live');
+  const timeStr = D.at.toLocaleTimeString('id-ID', {timeZone: D.L.resolvedTz, hour: '2-digit', minute: '2-digit'});
+  e.innerHTML = D.demo ? 'DEMO · Data Sintetis' : `<span class="live-dot"></span>Live · ${timeStr} ${D.L.tzAbbr}`;
+}
+
+function renderLocOptions() {
+  $('locSel').innerHTML = Object.entries(LOCS)
+    .map(([k, v]) => `<option value="${k}">${v.n} — ${v.r}</option>`)
+    .join('');
+  $('locSel').value = S.loc;
+}
+
+function render(scrollTop = true) {
+  const app = $('app');
+  killCharts();
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === S.page));
+  $('crumb').textContent = PAGES[S.page][0];
+  const titleEl = $('title');
+  delete titleEl.dataset.splitDone;
+  titleEl.textContent = PAGES[S.page][1];
+  if (!S.data) {
+    app.innerHTML = renderSkeleton();
+    updateScrollProgress();
+    return;
+  }
+  app.innerHTML = `<div class="page-stage">${P[S.page](S.data)}</div>`;
+  setStamp();
+  initCharts();
+  bind();
+  if (scrollTop && lenisInstance) lenisInstance.scrollTo(0, {immediate: true});
+  initAnimations();
+}
+
+async function refresh(force) {
+  const syncBtn = $('sync');
+  if (force) {
+    S.data = null;
+    if (syncBtn) {
+      syncBtn.disabled = true;
+      syncBtn.classList.add('is-syncing');
+      syncBtn.innerHTML = '<span class="sync-icon">↻</span> Syncing…';
+    }
+  }
+  render();
+  setStamp();
+  try {
+    await load(force);
+    render();
+    if (force && syncBtn) {
+      syncBtn.disabled = false;
+      syncBtn.classList.remove('is-syncing');
+      syncBtn.innerHTML = '<span class="sync-icon">↻</span> Sync';
+      flashButtonSuccess(syncBtn, '✓ Updated');
+      toast('Data cuaca real-time berhasil diperbarui', 'success');
+    }
+  } catch (e) {
+    $('stamp').textContent = 'Gagal memuat';
+    $('stamp').className = 'chip demo';
+    $('app').innerHTML = `<div class="page-stage"><div class="card err"><h2>Data cuaca tidak dapat dimuat</h2><p style="margin:6px 0">${e.name === 'AbortError' ? 'Permintaan ke Open-Meteo melebihi batas waktu 12 detik.' : 'Periksa koneksi internet perangkat Anda, lalu coba lagi.'} (${e.message})</p><p class="muted">Sistem tidak menampilkan data cuaca palsu agar tidak menyesatkan keputusan lapangan.</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn y magnetic" id="retry">Coba Lagi</button><button class="btn subtle" id="dm">Mode Demo</button></div></div></div>`;
+    initMagneticButtons();
+    $('retry').onclick = () => refresh(true);
+    $('dm').onclick = () => { S.data = demo(); render(); toast('Mode DEMO diaktifkan', 'warn'); };
+  } finally {
+    if (syncBtn && syncBtn.disabled) {
+      syncBtn.disabled = false;
+      syncBtn.classList.remove('is-syncing');
+      syncBtn.innerHTML = '<span class="sync-icon">↻</span> Sync';
+    }
+  }
+}
+
+/* ===== Init ===== */
+const NAV_SVGS = {
+  dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+  sunlight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+  forecast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  planner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  sim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+};
+$('nav').innerHTML = Object.keys(PAGES).map(k => `<button data-p="${k}" title="${PAGES[k][0]}">${NAV_SVGS[k]}<span class="nav-label">${PAGES[k][0]}</span></button>`).join('');
+renderLocOptions();
+$('nav').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.page = b.dataset.p;
+  toggleSidebar(true);
+  S.data ? render() : refresh(false);
+};
+$('collapseBtn').onclick = () => $('side').classList.toggle('collapsed');
+$('locSel').onchange = e => { S.loc = e.target.value; S.day = 0; refresh(false); };
+$('gpsBtn').onclick = usePhoneGPS;
+$('sync').onclick = () => refresh(true);
+$('mbar').onclick = () => toggleSidebar();
+$('backdrop').onclick = () => toggleSidebar(true);
+$('mx').onclick = closeModal;
+$('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); toggleSidebar(true); } });
+
+initLenis();
+refresh(false);
+</script>
+</body>
+</html>
